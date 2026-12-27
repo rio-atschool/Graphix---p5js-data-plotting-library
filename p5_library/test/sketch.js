@@ -36,6 +36,7 @@ function setup() {
         showGrid: true
     });
 
-    graph.dataToArc()
-    graph.P()
+    graph.dataToArc();
+    graph.drawPoints();
+    graph.drawPoints();
 }
