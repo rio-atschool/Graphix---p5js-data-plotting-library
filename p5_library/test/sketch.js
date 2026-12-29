@@ -36,7 +36,34 @@ function setup() {
         showGrid: true
     });
 
+    graph = makeBarChart({
+
+        x: [0, 2, 4, 6, 8, 10, 12],
+        y: [20, 40, 60, 80, 10, 20, 30],
+
+        width: 500,
+        height: 500,
+    
+        xLabel: "x",
+        yLabel: "y",
+
+        scale: 10,
+
+        posx: 70,
+        posy: 550,
+
+        xTickCount: 10,
+        yTickCount: 10,
+
+        grid: true
+
+    });
+
+    graph.drawPoints();
+
     graph.dataToArc();
     graph.drawPoints();
     graph.drawPoints();
+    graph.drawPoints();
+    
 }
