@@ -10,6 +10,8 @@ function graphixAddon(p5, fn, lifecycles) {
             this.xLabel = options.xLabel || "X";
             this.yLabel = options.yLabel || "Y";
 
+            this.scale = options.scale ?? 0;
+
             this.yMin = Math.min(...this.y);
             this.yMax = Math.max(...this.y);
 
@@ -21,6 +23,8 @@ function graphixAddon(p5, fn, lifecycles) {
 
             this.xTickCount = options.xTickCount ?? 10;
             this.yTickCount = options.yTickCount ?? 10;
+
+            this.grid = options.grid ?? false;
         }
 
         dataXToPixel(value) {
@@ -28,10 +32,13 @@ function graphixAddon(p5, fn, lifecycles) {
         }
 
         dataYToPixel(value) {
-            return this.posy - ((value - this.yMin) / (this.yMax - this.yMin)) * this.height;
+            return this.posy - (value / this.yMax) * this.height;
         }
 
         drawAxis(label_x, label_y) {
+            
+            textSize(this.scale);
+            strokeWeight(1);
 
             // X axis
             line(this.posx, this.posy, this.posx + this.width, this.posy);
@@ -57,20 +64,32 @@ function graphixAddon(p5, fn, lifecycles) {
                 let x = this.posx + (i * gap_x);
                 let value = this.xMin + (i * valueGapX);
 
-                line(x, this.posy + 10, x, this.posy - 10);
-                text(value.toFixed(2), x, this.posy + 25);
+                if (this.grid === true) {
+
+                    line(x, this.posy + 10, x, this.posy - this.height);
+                    text(value.toFixed(2), x, this.posy + 25);
+
+                } else {
+                    line(x, this.posy + 10, x, this.posy - 10);
+                    text(value.toFixed(2), x, this.posy + 25);
+                }
             }
 
             // Y ticks
             let gap_y = this.height / this.yTickCount;
-            let valueGapY = (this.yMax - this.yMin) / this.yTickCount;
+            let valueGapY = this.yMax / this.yTickCount;
 
             for (let j = 0; j <= this.yTickCount; j++) {
                 let y = this.posy - (j * gap_y);
-                let value = this.yMin + (j * valueGapY);
+                let value = j * valueGapY;
 
-                line(this.posx - 10, y, this.posx + 10, y);
-                text(value.toFixed(2), this.posx - 30, y);
+                if(this.grid === true) {
+                    line(this.posx - 10, y, this.posx + this.width, y);
+                    text(value.toFixed(2), this.posx - 30, y);
+                } else {
+                    line(this.posx - 10, y, this.posx + 10, y);
+                    text(value.toFixed(2), this.posx - 30, y);
+                }
             }
         }
 
