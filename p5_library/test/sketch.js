@@ -59,11 +59,25 @@ function setup() {
 
     });
 
-    graph.drawPoints();
+    graph = makeTable({
 
+        width: 500,
+        height: 500,
+
+        posx: 50,
+        posy: 50,
+        
+        headings: ["x", "y", "z"],
+        datasets: [[1, 2, 3], [4, 5, 6], [7, 8, 9]],
+
+        scale: 20
+
+    });
+
+    graph.drawPoints();
     graph.dataToArc();
     graph.drawPoints();
     graph.drawPoints();
     graph.drawPoints();
-    
+    graph.makeTable();
 }
