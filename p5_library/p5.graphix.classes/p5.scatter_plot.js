@@ -12,6 +12,8 @@ function graphixAddon(p5, fn, lifecycles) {
             this.xLabel = options.xLabel || "X";
             this.yLabel = options.yLabel || "Y";
 
+            this.scale = options.scale ?? 0;
+
             this.yMin = Math.min(...this.y);
             this.yMax = Math.max(...this.y);
 
@@ -23,6 +25,9 @@ function graphixAddon(p5, fn, lifecycles) {
 
             this.xTickCount = options.xTickCount ?? 10;
             this.yTickCount = options.yTickCount ?? 10;
+
+            this.lineOfBestFit = options.lineOfBestFit ?? false;
+            this.grid = options.grid ?? false;
         }
 
         dataXToPixel(value) {
@@ -30,10 +35,12 @@ function graphixAddon(p5, fn, lifecycles) {
         }
 
         dataYToPixel(value) {
-            return this.posy - ((value - this.yMin) / (this.yMax - this.yMin)) * this.height;
+            return this.posy - (value / this.yMax) * this.height;
         }
 
         drawAxis(label_x, label_y) {
+
+            textSize(this.scale);
 
             // X axis
             line(this.posx, this.posy, this.posx + this.width, this.posy);
@@ -46,7 +53,7 @@ function graphixAddon(p5, fn, lifecycles) {
 
             // Y label
             push();
-            translate(this.posx + 30, this.posy - (this.height / 2));
+            translate(this.posx - 35, this.posy - (this.height / 2));
             rotate(HALF_PI * 3);
             text(label_y, 0, 0);
             pop();
@@ -59,21 +66,67 @@ function graphixAddon(p5, fn, lifecycles) {
                 let x = this.posx + (i * gap_x);
                 let value = this.xMin + (i * valueGapX);
 
-                line(x, this.posy + 10, x, this.posy - 10);
-                text(value.toFixed(2), x, this.posy + 25);
+                if (this.grid === true) {
+
+                    line(x, this.posy + 10, x, this.posy - this.height);
+                    text(value.toFixed(2), x, this.posy + 25);
+
+                } else {
+                    line(x, this.posy + 10, x, this.posy - 10);
+                    text(value.toFixed(2), x, this.posy + 25);
+                }
             }
 
             // Y ticks
             let gap_y = this.height / this.yTickCount;
-            let valueGapY = (this.yMax - this.yMin) / this.yTickCount;
+            let valueGapY = this.yMax / this.yTickCount;
 
             for (let j = 0; j <= this.yTickCount; j++) {
                 let y = this.posy - (j * gap_y);
-                let value = this.yMin + (j * valueGapY);
+                let value = j * valueGapY;
 
-                line(this.posx - 10, y, this.posx + 10, y);
-                text(value.toFixed(2), this.posx - 30, y);
+                if(this.grid === true) {
+                    line(this.posx - 10, y, this.posx + this.width, y);
+                    text(value.toFixed(2), this.posx - 30, y);
+                } else {
+                    line(this.posx - 10, y, this.posx + 10, y);
+                    text(value.toFixed(2), this.posx - 30, y);
+                }
+
             }
+        }
+
+        drawLineOfBestFit() {
+            function m(x_value, y_values) {
+                let n = x_value.length;
+                let sum_x = x_value.reduce((acc, val) => acc + val, 0);
+                let sum_y = y_values.reduce((acc, val) => acc + val, 0);
+                
+                let sum_x_y = 0;
+                for(let i = 0; i < x_value.length; i++) {
+                    sum_x_y += x_value[i] * y_values[i];
+                }
+
+                let sum_x_sq = 0
+                for(let i = 0; i < x_value.length; i++) {
+                    sum_x_sq += x_value[i] * x_value[i];
+                }
+                
+                return (n * sum_x_y - (sum_x * sum_y)) / ((n * sum_x_sq) - (sum_x)**2)
+            }
+
+            function c(x_value, y_value) {
+                let sum_y = y_value.reduce((acc, val) => acc + val, 0);
+                let sum_x = x_value.reduce((acc, val) => acc + val, 0);
+
+                let n = x_value.length
+
+                return (sum_y - m(x_value, y_value) * sum_x) / n;
+            }
+
+            return line(
+                this.dataXToPixel(this.xMin), this.dataYToPixel(m(this.x, this.y) * this.xMin + c(this.x, this.y)), this.dataXToPixel(this.xMax), this.dataYToPixel(m(this.x, this.y) * this.xMax + c(this.x, this.y))
+            );
         }
 
         drawPoints() {
@@ -98,6 +151,10 @@ function graphixAddon(p5, fn, lifecycles) {
                 circle(xPixelLen[k], yPixelLen[k], 10);
             }
 
+            if (this.lineOfBestFit === true) {
+                this.drawLineOfBestFit()
+            }
+
             return {
                 x: xPixelLen,
                 y: yPixelLen
@@ -116,3 +173,4 @@ function graphixAddon(p5, fn, lifecycles) {
 
 // Register Graphix with p5.js
 p5.registerAddon(graphixAddon);
+ 
