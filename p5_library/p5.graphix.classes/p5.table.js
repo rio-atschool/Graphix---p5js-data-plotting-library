@@ -10,7 +10,7 @@ function graphixAddon(p5, fn, lifecycles) {
             this.posy = options.posy ?? 50;
 
             this.headings = options.headings || ["x", "y", "z"]
-            this.datasets = options.datasets|| [["a", "b", "c"], [1, 2, 3], [7, 8, 9]]
+            this.datasets = options.datasets|| [[1, 2, 3], [4, 5, 6], [7, 8, 9]]
 
             this.scale = options.scale ?? false;
         }
