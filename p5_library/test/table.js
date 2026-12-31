@@ -4,7 +4,7 @@ function setup() {
 
     createCanvas(600, 600);
     
-    graph = makeScatterGraph({
+    graph = makeTable({
       
         width: /*number, width of table */,
         height: /*number, height of table */,
