@@ -4,11 +4,11 @@ Graphix - p5js data plotting library
 Graphix is a p5.js library, in development that allows for people using p5js to easily represent data in different graphing forms. This is focused for web devlopment and data visualisation and analysis, similar to MatPlotLib for python.
 
 right now, the main features are a,
-> Bar Chart
-> Line chart
-> Scatter plot + line of best fit
-> Table
-> Pie Chart
+- Bar Chart
+- Line chart
+- Scatter plot + line of best fit
+- Table
+- Pie Chart
 
 All of which will be acessable and open source.
 
