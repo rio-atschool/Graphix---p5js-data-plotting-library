@@ -4,7 +4,7 @@ function setup() {
 
     createCanvas(600, 600);
     
-    graph = makeScatterGraph({
+    graph = makePieChart({
         x: [1, 2, 3, 4, 5], // data in a list
     
         width: /*number, size of the pie chart*/,
